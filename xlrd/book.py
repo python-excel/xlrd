@@ -4,6 +4,7 @@
 
 from __future__ import print_function
 
+import operator
 import struct
 
 from . import compdoc, formatting, sheet
@@ -444,10 +445,16 @@ class Book(BaseObject):
 
     def sheet_by_index(self, sheetx):
         """
-        :param sheetx: Sheet index in ``range(nsheets)``
+        :param sheetx: Zero-based sheet index. Negative indices count from the end.
         :returns: A :class:`~xlrd.sheet.Sheet`.
         """
-        return self._sheet_list[sheetx] or self.get_sheet(sheetx)
+        sheetx = operator.index(sheetx)
+        result = self._sheet_list[sheetx]
+        if result is not None:
+            return result
+        if sheetx < 0:
+            sheetx += len(self._sheet_list)
+        return self.get_sheet(sheetx)
 
     def __iter__(self):
         """
