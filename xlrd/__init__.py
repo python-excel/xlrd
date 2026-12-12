@@ -64,13 +64,15 @@ def inspect_format(path=None, content=None):
         return 'xls'
 
     if peek.startswith(ZIP_SIGNATURE):
-        zf = zipfile.ZipFile(timemachine.BYTES_IO(content) if content else path)
+        source = timemachine.BYTES_IO(content) if content else path
+        with zipfile.ZipFile(source) as zf:
+            names = zf.namelist()
 
         # Workaround for some third party files that use forward slashes and
         # lower case names. We map the expected name in lowercase to the
         # actual filename in the zip container.
         component_names = {name.replace('\\', '/').lower(): name
-                           for name in zf.namelist()}
+                           for name in names}
 
         if 'xl/workbook.xml' in component_names:
             return 'xlsx'

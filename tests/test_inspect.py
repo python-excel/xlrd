@@ -1,3 +1,5 @@
+import zipfile
+
 from xlrd import inspect_format
 
 from .helpers import from_sample
@@ -30,3 +32,11 @@ def test_content():
 
 def test_unknown():
     assert inspect_format(from_sample('sample.txt')) is None
+
+
+def test_zip_closed_after_inspection(monkeypatch):
+    path = from_sample('sample.xlsx')
+    with zipfile.ZipFile(path) as archive:
+        monkeypatch.setattr(zipfile, 'ZipFile', lambda source: archive)
+        assert inspect_format(path) == 'xlsx'
+        assert archive.fp is None
