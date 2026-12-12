@@ -134,8 +134,12 @@ def xldate_as_datetime(xldate, datemode):
     :param xldate: The Excel number
     :param datemode: 0: 1900-based, 1: 1904-based.
 
+    :raises xlrd.xldate.XLDateBadDatemode: The date mode is neither 0 nor 1.
     :returns: A :class:`datetime.datetime` object.
     """
+
+    if datemode not in (0, 1):
+        raise XLDateBadDatemode(datemode)
 
     # Set the epoch based on the 1900/1904 datemode.
     if datemode:
