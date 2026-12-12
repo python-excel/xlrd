@@ -8,3 +8,6 @@ python:
         - docs
 sphinx:
   fail_on_warning: true
+
+build:
+  os: ubuntu-24.04
